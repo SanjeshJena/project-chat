@@ -1,0 +1,112 @@
+extends layout
+block content
+  .app
+    aside.sidebar#sidebar
+      .sidebar-top
+        .brand
+          span.logo-mark PC
+          span.logo-text Project Chat
+        button.icon-btn#themeToggle(type='button', title='Toggle theme', aria-label='Toggle theme') 🌙
+      .me-row
+        img#meAvatar.avatar(src=user.avatar, alt='')
+        .me-info
+          strong#meName= user.display_name
+          small.muted @#{user.username}
+        button.icon-btn#profileBtn(type='button', title='Profile & settings', aria-label='Profile') ⚙️
+      .search-box
+        input#searchInput(type='search', placeholder='Search people, groups, messages…', autocomplete='off')
+      .tabs
+        button.tab.active(type='button', data-tab='people') People
+        button.tab(type='button', data-tab='groups') Groups
+      #peoplePane.tab-pane
+        #userList.list
+      #groupsPane.tab-pane.hidden
+        .pane-actions
+          button.btn.small#newGroupBtn(type='button') ＋ New group
+          button.btn.small#browseGroupsBtn(type='button') Browse
+        #groupList.list
+      .sidebar-bottom
+        button.icon-btn#notifyBtn(type='button', title='Enable notifications', aria-label='Enable notifications') 🔔
+        form(method='post', action='/logout')
+          button.btn.small(type='submit') Logout
+
+    main.chat-main#chatMain
+      header.chat-header
+        button.icon-btn.only-mobile#backBtn(type='button', aria-label='Back to list') ←
+        img#chatAvatar.avatar.small(src='/avatars/default.svg', alt='')
+        .chat-header-info
+          strong#chatTitle Select a conversation
+          small#chatSubtitle.muted
+        button.icon-btn#membersBtn.hidden(type='button', title='Group members', aria-label='Group members') 👥
+
+      #messages.messages
+        .empty-state
+          h2 No conversation selected
+          p Pick a person or a group from the left to start chatting.
+
+      #typingIndicator.typing-indicator
+
+      #replyBar.reply-bar.hidden
+        .reply-bar-text
+          small Replying to
+          span#replyPreview
+        button.icon-btn#cancelReplyBtn(type='button', aria-label='Cancel reply') ✕
+
+      form#composer.composer
+        button.icon-btn#emojiBtn(type='button', aria-label='Emoji') 😊
+        button.icon-btn#attachBtn(type='button', aria-label='Attach file') 📎
+        input#fileInput(type='file', hidden, accept='image/*,.pdf,.txt,.zip,.doc,.docx')
+        input#messageInput(autocomplete='off', maxlength='4000', placeholder='Choose a conversation first…', disabled)
+        button.send-btn(type='submit', disabled, aria-label='Send') ➤
+      #emojiPanel.emoji-panel.hidden
+
+    #memberDialog.dialog-overlay.hidden
+      .dialog
+        .dialog-head
+          h3 Group members
+          button.icon-btn.dialog-close(type='button', aria-label='Close') ✕
+        #memberList.simple-list
+
+    #groupBrowseDialog.dialog-overlay.hidden
+      .dialog
+        .dialog-head
+          h3 Browse groups
+          button.icon-btn.dialog-close(type='button', aria-label='Close') ✕
+        #browseList.simple-list
+
+    #newGroupDialog.dialog-overlay.hidden
+      .dialog
+        .dialog-head
+          h3 Create a group
+          button.icon-btn.dialog-close(type='button', aria-label='Close') ✕
+        form#newGroupForm
+          label(for='groupName') Group name
+          input#groupName(name='name', required, maxlength='40')
+          label(for='groupDesc') Description (optional)
+          input#groupDesc(name='description', maxlength='140')
+          button.btn.primary.btn-block(type='submit') Create group
+
+    #profileDialog.dialog-overlay.hidden
+      .dialog
+        .dialog-head
+          h3 Profile & settings
+          button.icon-btn.dialog-close(type='button', aria-label='Close') ✕
+        .profile-avatar-row
+          img#profileAvatarPreview.avatar.large(src=user.avatar, alt='')
+          label.btn.small(for='avatarInput') Change photo
+          input#avatarInput(type='file', accept='image/*', hidden)
+        form#profileForm
+          label(for='profileDisplayName') Display name
+          input#profileDisplayName(name='displayName', maxlength='40', value=user.display_name)
+          label(for='profileAbout') About / status
+          input#profileAbout(name='about', maxlength='160', value=user.about, placeholder='Say something about yourself')
+          button.btn.primary.btn-block(type='submit') Save changes
+
+    #toast.toast
+
+  script.
+    window.APP_USER = !{JSON.stringify(user)};
+    window.APP_GROUPS = !{JSON.stringify(groups)};
+    window.APP_CSRF = !{JSON.stringify(csrfToken)};
+  script(src='/socket.io/socket.io.js')
+  script(src='/js/app.js', defer=true)

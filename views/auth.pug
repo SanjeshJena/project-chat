@@ -1,0 +1,27 @@
+extends layout
+block content
+  main.auth-page
+    .auth-card
+      .auth-logo
+        span.logo-mark PC
+        span.logo-text Project Chat
+      h1= mode === 'login' ? 'Welcome back' : 'Create your account'
+      p.auth-sub= mode === 'login' ? 'Log in to keep chatting.' : 'Join Project Chat in a few seconds.'
+      if error
+        .form-error= error
+      form.auth-form(method='post', action=mode === 'login' ? '/login' : '/register')
+        label(for='username') Username
+        input#username(name='username', required, autocomplete='username', minlength='3', maxlength='20', placeholder='e.g. jordan_23')
+        if mode === 'register'
+          label(for='displayName') Display name
+          input#displayName(name='displayName', maxlength='40', placeholder='e.g. Jordan Lee')
+        label(for='password') Password
+        input#password(type='password', name='password', required, autocomplete=mode === 'login' ? 'current-password' : 'new-password', minlength='8', placeholder='At least 8 characters')
+        button.btn.primary.btn-block(type='submit')= mode === 'login' ? 'Login' : 'Create account'
+      .auth-switch
+        if mode === 'login'
+          span Don't have an account?
+          a(href='/register') Register
+        else
+          span Already registered?
+          a(href='/login') Login
